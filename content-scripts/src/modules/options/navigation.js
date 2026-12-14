@@ -1,7 +1,6 @@
 import selectors from "../../selectors";
 import svgAssets from "../svgAssets";
 import addStyles, { removeStyles } from "../utilities/addStyles";
-import { createTypefullyUrl } from "../utilities/createTypefullyUrl";
 import { addSidebarButton } from "../utilities/sidebar";
 
 // Utilities
@@ -53,31 +52,6 @@ export const addXPremiumButton = () => {
       svgAsset: svgAssets.xPremium.normal,
     });
   }, 100);
-};
-
-let tm2;
-export const addAnalyticsButton = () => {
-  clearTimeout(tm2);
-  tm2 = setTimeout(() => {
-    addSidebarButton({
-      name: "Analytics",
-      svgAsset: svgAssets.grow.normal,
-      onClick: () => {
-        const profileLink = document.querySelector(`a[role="link"][data-testid="AppTabBar_Profile_Link"], ${selectors.newApp.navProfileLink}`);
-        const screenName = profileLink?.getAttribute("href").replace("/", "");
-
-        const url = createTypefullyUrl(
-          {
-            utm_content: "sidebar-grow-button",
-            "mt-screen-name": screenName,
-          },
-          "grow"
-        );
-
-        if (screenName) window.open(url, "_blank");
-      },
-    });
-  }, 200);
 };
 
 export const addTopicsButton = () => {
@@ -223,24 +197,6 @@ export const changeNavigationCenter = (navigationCenter) => {
 
     case "off":
       removeStyles("navigationCenter");
-      break;
-  }
-};
-
-export const hideGrokDrawer = (state) => {
-  switch (state) {
-    case "on":
-      // If typefully-grok-drawer-enabled class is present because we added it when grok button from a post is clicked.
-      // We don't want to hide the drawer in this case.
-      addStyles(
-        "grokDrawer",
-        `${selectors.grokDrawer}:not(.typefully-grok-drawer-enabled) {
-          display: none !important;
-        }`
-      );
-      break;
-    case "off":
-      removeStyles("grokDrawer");
       break;
   }
 };

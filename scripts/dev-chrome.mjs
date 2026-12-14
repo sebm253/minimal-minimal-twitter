@@ -247,10 +247,6 @@ const startPopupWatcher = () => {
     [
       popupDirectory,
       path.join(projectRoot, "storage-keys.js"),
-      path.join(
-        projectRoot,
-        "content-scripts/src/modules/utilities/createTypefullyUrl.js",
-      ),
     ],
     {
       ignoreInitial: true,

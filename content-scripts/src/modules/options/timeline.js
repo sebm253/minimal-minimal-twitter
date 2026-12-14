@@ -1,7 +1,5 @@
-import { KeyHideGrokDrawer } from "../../../../storage-keys";
 import selectors from "../../selectors";
 import addStyles, { removeStyles, stylesExist } from "../utilities/addStyles";
-import { getStorage } from "../utilities/storage";
 
 const timelineWidths = [600, 650, 700, 750, 800];
 
@@ -275,81 +273,4 @@ export const changeLatestTweets = (latestTweets) => {
   } else {
     showLatestTweets();
   }
-};
-
-// Module-level so the dynamic features pass can re-add it without stacking
-// listeners, and removeEventListener actually finds it.
-const grokClickListener = () => {
-  const grokDrawer = document.querySelector(selectors.grokDrawer);
-  grokDrawer?.classList.add("typefully-grok-drawer-enabled");
-};
-
-// One ResizeObserver at a time, on the current drawer header, so repeated passes don't stack observers
-let grokDrawerHeaderObserver = null;
-let observedGrokDrawerHeader = null;
-
-const stopObservingGrokDrawerHeader = () => {
-  grokDrawerHeaderObserver?.disconnect();
-  grokDrawerHeaderObserver = null;
-  observedGrokDrawerHeader = null;
-};
-
-export const enableGrokDrawerOnGrokButtonClick = (hideGrokDrawer) => {
-  if (hideGrokDrawer === "off") {
-    // remove event click listener from all grok buttons, when hideGrokDrawer is off
-    const grokSvgs = document.querySelectorAll(selectors.grokSvg);
-    grokSvgs.forEach((svg) => {
-      const grokButton = svg.closest("button");
-      if (grokButton) {
-        grokButton.removeEventListener("click", grokClickListener);
-      }
-    });
-    stopObservingGrokDrawerHeader();
-
-    return;
-  }
-
-  let grokSvgs = document.querySelectorAll(selectors.grokSvg);
-  grokSvgs = Array.from(grokSvgs).filter((svg) => svg.closest("button"));
-
-  grokSvgs.forEach((svg) => {
-    const grokButton = svg.closest("button");
-
-    if (!grokButton) return;
-
-    grokButton.addEventListener("click", grokClickListener);
-  });
-
-  const grokDrawer = document.querySelector(selectors.grokDrawer);
-  if (!grokDrawer) return;
-
-  const grokDrawerHeader = document.querySelector(selectors.grokDrawerHeader);
-  if (!grokDrawerHeader || grokDrawerHeader === observedGrokDrawerHeader) return;
-
-  stopObservingGrokDrawerHeader();
-  observedGrokDrawerHeader = grokDrawerHeader;
-  const observer = new ResizeObserver(async (entries) => {
-    const entry = entries[0];
-
-    // if entry has one child and it is a button, it means the drawer is closed.
-    // Remove the drawer if hideGrokDrawer is on.
-    if (entry.target.children.length === 1 && entry.target.children[0].tagName === "BUTTON") {
-      grokDrawer.classList.remove("typefully-grok-drawer-enabled");
-      let hideGrokDrawer = await getStorage(KeyHideGrokDrawer);
-
-      if (hideGrokDrawer === "on") {
-        addStyles(
-          "grokDrawer",
-          `${selectors.grokDrawer} {
-          display: none !important;
-        }`
-        );
-      }
-      if (observer === grokDrawerHeaderObserver) stopObservingGrokDrawerHeader();
-    }
-  });
-
-  // observe the grok drawer header to determine if the drawer has to be hidden or not.
-  grokDrawerHeaderObserver = observer;
-  observer.observe(grokDrawerHeader);
 };

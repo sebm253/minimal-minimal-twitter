@@ -19,7 +19,7 @@ import { getStorage } from "./utilities/storage";
 const fetchStylesheetsFromCDN = async (stylesheet) => {
   try {
     const texts = await Promise.all(
-      ["main", "typefully"].map(async (name) => {
+      ["main"].map(async (name) => {
         const response = await fetch(`https://raw.githubusercontent.com/typefully/minimal-twitter/main/css/${name}.css`);
         return (await response.text()).trim();
       })
@@ -32,7 +32,6 @@ const fetchStylesheetsFromCDN = async (stylesheet) => {
 
 export const addStylesheets = async () => {
   addStyleSheet("main", chrome.runtime.getURL("css/main.css"));
-  addStyleSheet("typefully", chrome.runtime.getURL("css/typefully.css"));
 
   // Only fetch from CDN in production
   if (!(await isDevelopmentMode())) {

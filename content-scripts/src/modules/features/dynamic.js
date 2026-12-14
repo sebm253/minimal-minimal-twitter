@@ -4,28 +4,24 @@
  * - Navigation buttons
  * - Timeline customizations
  * - View counts
- * - Typefully integration
  * Applied via MutationObserver on relevant DOM changes
  */
 
 import {
   KeyCommunitiesButton,
-  KeyHideGrokDrawer,
   KeyHideViewCount,
   KeyListsButton,
   KeyRemoveTimelineTabs,
   KeyTopicsButton,
   KeyTrendsHomeTimeline,
-  KeyTypefullyGrowTab,
   KeyWriterMode,
   KeyXPremiumButton,
   KeyNavigationButtonsLabels
 } from "../../../../storage-keys";
 import changeHideViewCounts from "../options/hideViewCount";
-import { addAnalyticsButton, addCommunitiesButton, addListsButton, addTopicsButton, addXPremiumButton, hideGrokDrawer, changeNavigationButtonsLabels } from "../options/navigation";
-import { changeTimelineTabs, changeTrendsHomeTimeline, enableGrokDrawerOnGrokButtonClick } from "../options/timeline";
+import { addCommunitiesButton, addListsButton, addTopicsButton, addXPremiumButton, changeNavigationButtonsLabels } from "../options/navigation";
+import { changeTimelineTabs, changeTrendsHomeTimeline } from "../options/timeline";
 import { changeWriterMode } from "../options/writerMode";
-import { addTypefullyComposerPlug, addTypefullyReplyPlug, saveCurrentReplyToLink, addTypefullySecurityAndAccountAccessPlug, addTypefullySchedulePlug } from "../typefullyPlugs";
 import hideRightSidebar from "../utilities/hideRightSidebar";
 import { updateLeftSidebarPositioning } from "../utilities/leftSidebarPosition";
 import { addSmallerSearchBarStyle } from "../utilities/other-styles";
@@ -34,26 +30,18 @@ import throttle from "../utilities/throttle";
 
 export const dynamicFeatures = {
   general: async () => {
-    const data = await getStorage([KeyHideViewCount, KeyHideGrokDrawer]);
+    const data = await getStorage([KeyHideViewCount]);
 
     changeHideViewCounts(data[KeyHideViewCount]);
     hideRightSidebar();
     addSmallerSearchBarStyle();
     updateLeftSidebarPositioning();
-    enableGrokDrawerOnGrokButtonClick(data[KeyHideGrokDrawer]);
-  },
-  typefullyPlugs: () => {
-    saveCurrentReplyToLink();
-    addTypefullyReplyPlug();
-    addTypefullyComposerPlug();
-    addTypefullySecurityAndAccountAccessPlug();
-    addTypefullySchedulePlug();
   },
   navigation: (data) => {
     changeNavigationButtonsLabels(data[KeyNavigationButtonsLabels]);
   },
   sidebarButtons: async () => {
-    const data = await getStorage([KeyListsButton, KeyCommunitiesButton, KeyTopicsButton, KeyXPremiumButton, KeyTypefullyGrowTab]);
+    const data = await getStorage([KeyListsButton, KeyCommunitiesButton, KeyTopicsButton, KeyXPremiumButton]);
 
     if (!data) return;
 
@@ -61,7 +49,6 @@ export const dynamicFeatures = {
     if (data[KeyCommunitiesButton] === "on") addCommunitiesButton();
     if (data[KeyTopicsButton] === "on") addTopicsButton();
     if (data[KeyXPremiumButton] === "on") addXPremiumButton();
-    if (data[KeyTypefullyGrowTab] === "on") addAnalyticsButton();
   },
   writerMode: async (data) => {
     if (data[KeyWriterMode] === "on") {
@@ -74,17 +61,12 @@ export const dynamicFeatures = {
 };
 
 export const runDynamicFeatures = throttle(async () => {
-  const data = await getStorage([KeyWriterMode, KeyTrendsHomeTimeline, KeyRemoveTimelineTabs, KeyHideGrokDrawer, KeyNavigationButtonsLabels]);
+  const data = await getStorage([KeyWriterMode, KeyTrendsHomeTimeline, KeyRemoveTimelineTabs, KeyNavigationButtonsLabels]);
 
   if (data) {
     dynamicFeatures.general();
-    dynamicFeatures.typefullyPlugs();
     await dynamicFeatures.sidebarButtons();
     await dynamicFeatures.writerMode(data);
     dynamicFeatures.navigation(data);
-
-    // The Grok drawer appears dynamically, so we need to handle it here as well
-    // as in the static features module
-    hideGrokDrawer(data?.[KeyHideGrokDrawer]);
   }
 }, 50);

@@ -32,9 +32,6 @@ selectors.accountSwitcherLabel = `${selectors.accountSwitcherButton} > div:not(:
 selectors.leftSidebarLabel_hover = `${selectors.leftSidebarLinks}:hover > * > div > div + div:last-child`;
 selectors.accountSwitcherLabel_hover = `${selectors.accountSwitcherButton}:hover > div:not(:first-child)`;
 selectors.rightSidebar = `[data-testid="sidebarColumn"]`;
-// Add Grok drawer selector
-selectors.grokDrawer = `[data-testid="GrokDrawer"]`;
-selectors.grokDrawerHeader = `div[data-testid="GrokDrawerHeader"]`;
 // Timeline
 selectors.timelineTablist = `div[data-testid='ScrollSnap-List'][role='tablist']`;
 // Row holding the Home tabs and the "Manage timelines" button
